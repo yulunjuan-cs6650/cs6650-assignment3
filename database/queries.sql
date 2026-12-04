@@ -3,15 +3,18 @@
 -- (e.g. prefix each query with EXPLAIN ANALYZE to check the plan).
 
 -- Q1 Skier's own stats: total runs, total vertical, favorite lift, per resort/day (target < 200 ms)
+-- Used by GET /skiers/{skierID}/stats. GROUPING SETS returns the per resort-day rows and the
+-- overall row (resort_id and day_id NULL, sorted first) from one index lookup.
 SELECT resort_id,
        day_id,
        COUNT(*)                                 AS runs,
        SUM(vertical)                            AS total_vertical,
-       mode() WITHIN GROUP (ORDER BY lift_id)   AS favorite_lift
+       mode() WITHIN GROUP (ORDER BY lift_id)   AS favorite_lift,
+       MAX(event_ts)                            AS last_ride
 FROM swipes
 WHERE skier_id = 42                                   -- $1 skierID
-GROUP BY resort_id, day_id
-ORDER BY resort_id, day_id;
+GROUP BY GROUPING SETS ((resort_id, day_id), ())
+ORDER BY resort_id NULLS FIRST, day_id;
 
 -- Q2 Resort leaderboard for a day: top-N by vertical (target < 100 ms for top 100)
 SELECT skier_id, total_vertical, runs

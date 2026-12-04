@@ -1,4 +1,5 @@
 import com.rabbitmq.client.Channel;
+import db.Database;
 import mq.ChannelPool;
 import mq.RabbitConfig;
 import mq.SwipePublisher;
@@ -6,18 +7,25 @@ import mq.Topology;
 
 import javax.servlet.ServletContextEvent;
 import javax.servlet.ServletContextListener;
+import javax.sql.DataSource;
 import java.net.InetAddress;
 
-// Opens RabbitMQ resources when the webapp starts and closes them on shutdown
+// Opens RabbitMQ and database resources when the webapp starts and closes them on shutdown
 public class AppLifecycle implements ServletContextListener {
   public static final String PUBLISHER_ATTR = "swipePublisher";
+  public static final String DATASOURCE_ATTR = "dataSource";
   public static final String SERVER_ID = RabbitConfig.get("SERVER_ID", hostName());
 
   private ChannelPool pool;
   private BackplaneListener backplane;
+  private DataSource dataSource;
 
   @Override
   public void contextInitialized(ServletContextEvent sce) {
+    // Never throws, even with the database down (see Database.create)
+    dataSource = Database.create();
+    sce.getServletContext().setAttribute(DATASOURCE_ATTR, dataSource);
+
     try {
       int poolSize = Integer.parseInt(RabbitConfig.get("CHANNEL_POOL_SIZE", "64"));
       pool = new ChannelPool(RabbitConfig.newFactory(false), poolSize);
@@ -48,6 +56,7 @@ public class AppLifecycle implements ServletContextListener {
     if (pool != null) {
       pool.close();
     }
+    Database.close(dataSource);
   }
 
   private static String hostName() {

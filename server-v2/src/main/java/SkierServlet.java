@@ -1,7 +1,9 @@
 import com.google.gson.Gson;
 import com.google.gson.JsonSyntaxException;
+import db.SkierStatsDao;
 import model.LiftRide;
 import model.ResponseMsg;
+import model.SkierStats;
 import model.SwipeMessage;
 import mq.SwipePublisher;
 import mq.Topology;
@@ -10,14 +12,17 @@ import javax.servlet.ServletException;
 import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
+import javax.sql.DataSource;
 import java.io.BufferedReader;
 import java.io.IOException;
+import java.sql.SQLException;
 import java.time.Instant;
 import java.util.UUID;
 
 public class SkierServlet extends HttpServlet {
   private final Gson gson = new Gson();
   private SwipePublisher publisher;
+  private SkierStatsDao statsDao;
 
   @Override
   public void init() throws ServletException {
@@ -26,6 +31,56 @@ public class SkierServlet extends HttpServlet {
     if (publisher == null) {
       throw new ServletException("SwipePublisher not initialized");
     }
+    statsDao = new SkierStatsDao((DataSource) getServletContext().getAttribute(AppLifecycle.DATASOURCE_ATTR));
+  }
+
+  // GET /skiers/{skierID}/stats -> the skier's aggregated stats, read from the database.
+  // Read-your-own-writes tradeoff: the consumer persists write-behind, so a swipe accepted a
+  // moment ago may not be counted yet. Reading the database (instead of the consumer's
+  // in-memory totals) gives durable stats any server can answer, at the cost of that lag.
+  @Override
+  protected void doGet(HttpServletRequest req, HttpServletResponse res) throws IOException {
+    res.setContentType("application/json");
+    res.setCharacterEncoding("UTF-8");
+
+    // pathInfo "/{skierID}/stats" -> ["", "{skierID}", "stats"]
+    String path = req.getPathInfo();
+    String[] parts = path == null ? new String[0] : path.split("/");
+    if (parts.length != 3 || !parts[2].equals("stats")) {
+      res.setStatus(HttpServletResponse.SC_NOT_FOUND);
+      res.getWriter().write(gson.toJson(new ResponseMsg("not found")));
+      return;
+    }
+
+    int skierId;
+    try {
+      skierId = Integer.parseInt(parts[1]);
+    } catch (NumberFormatException e) {
+      skierId = -1;
+    }
+    if (skierId <= 0) {
+      res.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+      res.getWriter().write(gson.toJson(new ResponseMsg("invalid skierID")));
+      return;
+    }
+
+    SkierStats stats;
+    try {
+      stats = statsDao.find(skierId);
+    } catch (SQLException e) {
+      System.out.println("Stats query failed for skier " + skierId + ": " + e.getMessage());
+      res.setStatus(HttpServletResponse.SC_SERVICE_UNAVAILABLE);
+      res.getWriter().write(gson.toJson(new ResponseMsg("database unavailable")));
+      return;
+    }
+
+    if (stats == null) {
+      res.setStatus(HttpServletResponse.SC_NOT_FOUND);
+      res.getWriter().write(gson.toJson(new ResponseMsg("no stats for skier " + skierId)));
+      return;
+    }
+    res.setStatus(HttpServletResponse.SC_OK);
+    res.getWriter().write(gson.toJson(stats));
   }
 
   @Override

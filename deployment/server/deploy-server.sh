@@ -10,11 +10,16 @@ cd "$(dirname "$0")/../../server-v2"
 # MVN can point at a Maven that is not on PATH (e.g. the one bundled with IntelliJ)
 "${MVN:-mvn}" -q clean package
 
+# Real settings (passwords, hosts) live in the git-ignored setenv.local.sh
+ENV_FILE=../deployment/server/setenv.sh
+[ -f ../deployment/server/setenv.local.sh ] && ENV_FILE=../deployment/server/setenv.local.sh
+echo "Using settings from $(basename "$ENV_FILE")"
+
 for HOST in "$@"; do
   echo "Deploying to $HOST"
   scp -i "$KEY" target/ski-servlet.war ec2-user@"$HOST":/tmp/ski-servlet.war
   # Separate file, sourced from setenv.sh, so an existing setenv.sh (e.g. JAVA_HOME) is kept
-  scp -i "$KEY" ../deployment/server/setenv.sh ec2-user@"$HOST":/opt/tomcat9/bin/skitrak-env.sh
+  scp -i "$KEY" "$ENV_FILE" ec2-user@"$HOST":/opt/tomcat9/bin/skitrak-env.sh
   ssh -i "$KEY" ec2-user@"$HOST" '
     touch /opt/tomcat9/bin/setenv.sh
     grep -q skitrak-env.sh /opt/tomcat9/bin/setenv.sh || \

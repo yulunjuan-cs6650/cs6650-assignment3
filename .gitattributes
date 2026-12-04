@@ -1,0 +1,6 @@
+# Files copied to Linux EC2 instances must keep LF line endings
+*.sh   text eol=lf
+*.env  text eol=lf
+*.sql  text eol=lf
+*.service text eol=lf
+*.properties text eol=lf

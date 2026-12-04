@@ -54,3 +54,4 @@ results/*-latency.csv
 *Submission*.pdf
 results/*-latency.csv
 *.env.local
+*.local.sh
