@@ -18,7 +18,7 @@ import java.util.concurrent.LinkedBlockingQueue;
 
 public class Main {
 
-  // IntelliJ runs from the client folder, so this resolves to Assignment2/results
+  // IntelliJ runs from the client folder, so this resolves to Assignment3/results
   private static final Path RESULTS_DIR = Paths.get("..", "results");
   private static final long BUCKET_MS = 10_000;
 
@@ -85,6 +85,10 @@ public class Main {
     writeLatencyCsv(records, RESULTS_DIR.resolve(runLabel + "-latency.csv"));
     writeThroughputCsv(records, startTime, endTime, RESULTS_DIR.resolve(runLabel + "-throughput.csv"));
     System.out.println("\nCSV files written to " + RESULTS_DIR.toAbsolutePath().normalize());
+
+    // Assignment 3: query the persisted data once the consumer has written everything
+    new MetricsReporter(ingestClient, baseUrl)
+        .run(metrics.successful.get(), endTime, RESULTS_DIR.resolve(runLabel + "-metrics.json"));
   }
 
   private static HttpClient newClient() {

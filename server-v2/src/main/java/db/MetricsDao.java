@@ -22,6 +22,20 @@ public class MetricsDao {
     this.dataSource = dataSource;
   }
 
+  // Light call for polling: row count and newest timestamps only (no refresh, no analytics).
+  // The client uses it to wait until the write-behind consumer has persisted everything.
+  public Map<String, Object> dataset() throws SQLException {
+    Map<String, Object> out = new LinkedHashMap<>();
+    try (Connection c = dataSource.getConnection()) {
+      out.put("dataset", timed(c, null, DATASET_SQL));
+    }
+    return out;
+  }
+
+  private static final String DATASET_SQL =
+      "SELECT COUNT(*) AS total_swipes, MIN(event_ts) AS first_swipe, MAX(event_ts) AS last_swipe, "
+          + "MAX(written_at) AS last_written FROM swipes";
+
   public Map<String, Object> collect(boolean refresh, int resortId, int dayId, int topN,
       Integer skierParam, int windowSec) throws SQLException {
     Map<String, Object> out = new LinkedHashMap<>();
@@ -40,9 +54,7 @@ public class MetricsDao {
     }
 
     try (Connection c = dataSource.getConnection()) {
-      Map<String, Object> dataset = timed(c, null,
-          "SELECT COUNT(*) AS total_swipes, MIN(event_ts) AS first_swipe, MAX(event_ts) AS last_swipe, "
-              + "MAX(written_at) AS last_written FROM swipes");
+      Map<String, Object> dataset = timed(c, null, DATASET_SQL);
       out.put("dataset", dataset);
       Map<String, Object> ds = firstRow(dataset);
       if (ds == null || ((Number) ds.get("total_swipes")).longValue() == 0) {

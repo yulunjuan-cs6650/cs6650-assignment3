@@ -12,7 +12,8 @@ Endpoints:
   no persisted swipes, 503 if the database is unavailable. Stats can lag the newest swipes because the consumer
   persists write-behind (read-your-own-writes tradeoff, see the design document).
 - `GET /metrics` — runs the core queries (Q1-Q4) and the analytics queries, each with `elapsedMs` (and
-  `targetMs`/`metTarget` for Q1-Q4). Refreshes the materialized views first (`?refresh=false` to skip).
+  `targetMs`/`metTarget` for Q1-Q4). Refreshes the materialized views first (`?refresh=false` to skip). `?countOnly=true` returns only the row
+  count and newest timestamps (fast; the client polls it to wait for the consumer to finish writing).
   Optional: `resortID`, `dayID` (Q2), `skierID` (Q1/Q3, default: most active skier), `topN`, `windowSec`
   (Q4 window, ending at the newest swipe). Called by the client after the load test. Takes ~10 s at 1M rows.
 - `GET /health`

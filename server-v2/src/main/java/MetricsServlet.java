@@ -15,6 +15,7 @@ import java.util.Map;
 // GET /metrics -> JSON with the results and timings of the core and analytics queries.
 // The client calls it once after the load test and logs the result.
 // Optional query parameters (defaults in brackets):
+//   countOnly [false]  return only the row count and newest timestamps (fast; for polling)
 //   refresh [true]   refresh the materialized views first
 //   resortID [1], dayID [1]   for the Q2 leaderboard
 //   skierID [most active skier]   for Q1 and Q3
@@ -35,6 +36,11 @@ public class MetricsServlet extends HttpServlet {
     res.setContentType("application/json");
     res.setCharacterEncoding("UTF-8");
     try {
+      if ("true".equalsIgnoreCase(req.getParameter("countOnly"))) {
+        res.setStatus(HttpServletResponse.SC_OK);
+        res.getWriter().write(gson.toJson(dao.dataset()));
+        return;
+      }
       boolean refresh = !"false".equalsIgnoreCase(req.getParameter("refresh"));
       int resortId = intParam(req, "resortID", 1);
       int dayId = intParam(req, "dayID", 1);
