@@ -11,16 +11,20 @@ public class LoadMonitor implements Runnable {
   private final Channel monitorChannel;
   private final ThreadPoolExecutor workers;
   private final Aggregator aggregator;
+  private final DbWriter dbWriter;
 
   private final AtomicLong lagSumMs = new AtomicLong();
   private final AtomicLong lagCount = new AtomicLong();
   private long lastProcessed;
+  private long lastPersisted;
   private volatile long lastDepth;
 
-  public LoadMonitor(Channel monitorChannel, ThreadPoolExecutor workers, Aggregator aggregator) {
+  public LoadMonitor(Channel monitorChannel, ThreadPoolExecutor workers, Aggregator aggregator,
+      DbWriter dbWriter) {
     this.monitorChannel = monitorChannel;
     this.workers = workers;
     this.aggregator = aggregator;
+    this.dbWriter = dbWriter;
   }
 
   // Lag = consume time - publish time on the server (assumes NTP-synced EC2 clocks)
@@ -43,11 +47,16 @@ public class LoadMonitor implements Runnable {
       long processed = aggregator.getSwipesProcessed();
       long count = lagCount.getAndSet(0);
       long lagSum = lagSumMs.getAndSet(0);
-      System.out.printf("processed=%d rate=%.0f/s avgLag=%dms queueDepth=%d threads=%d duplicates=%d%n",
+      long persisted = dbWriter.getPersisted();
+      System.out.printf("processed=%d rate=%.0f/s avgLag=%dms queueDepth=%d threads=%d duplicates=%d "
+              + "persisted=%d writeRate=%.0f/s buffer=%d persistP99=%dms breaker=%s%n",
           processed, (processed - lastProcessed) / (double) Config.MONITOR_INTERVAL_SEC,
           count == 0 ? 0 : lagSum / count, depth, workers.getMaximumPoolSize(),
-          aggregator.getDuplicatesSkipped());
+          aggregator.getDuplicatesSkipped(),
+          persisted, (persisted - lastPersisted) / (double) Config.MONITOR_INTERVAL_SEC,
+          dbWriter.getBufferDepth(), dbWriter.takeIntervalP99(), dbWriter.getBreakerState());
       lastProcessed = processed;
+      lastPersisted = persisted;
     } catch (Exception e) {
       System.out.println("Monitor failed: " + e.getMessage());
     }

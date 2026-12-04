@@ -1,17 +1,22 @@
 #!/bin/bash
 # Usage: ./deploy-consumer.sh <key.pem> <consumer-ec2-host>
 # Builds consumer.jar, copies it with its config to the instance and (re)starts the systemd service.
-# Set RABBIT_HOST/RABBIT_PASS in consumer.env first. MVN may point at a Maven not on PATH.
+# Put the real settings in consumer.env.local (git-ignored; copy consumer.env). MVN may point at a Maven not on PATH.
 set -e
 
 KEY="$(cd "$(dirname "$1")" && pwd)/$(basename "$1")"
 HOST=$2
 DIR="$(cd "$(dirname "$0")" && pwd)"
-cd "$DIR/../../consumer"
+cd "$DIR/../../consumer-v3"
 "${MVN:-mvn}" -q clean package
 
-scp -i "$KEY" target/consumer.jar "$DIR/consumer.env" "$DIR/healthcheck.sh" \
+ENV_FILE="$DIR/consumer.env"
+[ -f "$DIR/consumer.env.local" ] && ENV_FILE="$DIR/consumer.env.local"
+echo "Using settings from $(basename "$ENV_FILE")"
+
+scp -i "$KEY" target/consumer.jar "$DIR/healthcheck.sh" \
   "$DIR/skitrak-consumer.service" ec2-user@"$HOST":/home/ec2-user/
+scp -i "$KEY" "$ENV_FILE" ec2-user@"$HOST":/home/ec2-user/consumer.env
 ssh -i "$KEY" ec2-user@"$HOST" '
   # Amazon Linux 2023 ships without Java and cron; installs are no-ops when already present
   command -v java > /dev/null || sudo dnf install -y java-17-amazon-corretto-headless

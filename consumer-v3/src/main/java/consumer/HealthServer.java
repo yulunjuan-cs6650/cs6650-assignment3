@@ -12,12 +12,15 @@ import java.nio.charset.StandardCharsets;
 public class HealthServer {
   private HttpServer server;
 
-  public void start(Connection connection, Aggregator aggregator, LoadMonitor monitor) throws IOException {
+  // The database is reported but does not affect the status: a database outage is handled by
+  // the circuit breaker, and restarting the consumer would not fix it.
+  public void start(Connection connection, Aggregator aggregator, LoadMonitor monitor, DbWriter dbWriter)
+      throws IOException {
     server = HttpServer.create(new InetSocketAddress(Config.HEALTH_PORT), 0);
     server.createContext("/health", exchange -> {
       boolean up = connection.isOpen();
-      String body = String.format("{\"status\":\"%s\",\"swipesProcessed\":%d,\"queueDepth\":%d}",
-          up ? "UP" : "DOWN", aggregator.getSwipesProcessed(), monitor.getLastDepth());
+      String body = String.format("{\"status\":\"%s\",\"swipesProcessed\":%d,\"queueDepth\":%d,\"db\":%s}",
+          up ? "UP" : "DOWN", aggregator.getSwipesProcessed(), monitor.getLastDepth(), dbWriter.statsJson());
       byte[] bytes = body.getBytes(StandardCharsets.UTF_8);
       exchange.getResponseHeaders().set("Content-Type", "application/json");
       exchange.sendResponseHeaders(up ? 200 : 503, bytes.length);
