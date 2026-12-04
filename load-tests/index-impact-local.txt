@@ -1,0 +1,27 @@
+# Index impact on write throughput (local laptop, PostgreSQL 18)
+# Each run: TRUNCATE swipes, set the index configuration, CHECKPOINT, then write 1,000,000 rows
+# through consumer-v3's DbWriter (BATCH_SIZE 500, FLUSH_INTERVAL_MS 500, WRITER_THREADS 4,
+# INSERT ... ON CONFLICT (event_id) DO NOTHING, one transaction per batch). RabbitMQ not involved.
+# Columns: config | repetition | throughput | duration | batch latency | sizes after the run
+#
+# Then: Q4 (unique skiers in a time window) EXPLAIN ANALYZE, best of 3, on 1M seeded rows spread
+# over 3 minutes, for each variant of the event_ts index.
+# Decision: plain (event_ts) index (variant D) - see database/README.md.
+
+A PK only | rep 1 | 117897 rows/s | in 8482 ms | "batchLatencyMs":{"p50":12,"p95":23,"p99":35} | 73 MB table, 38 MB indexes | swipes_pkey=38 MB
+A PK only | rep 2 | 118203 rows/s | in 8460 ms | "batchLatencyMs":{"p50":12,"p95":19,"p99":39} | 73 MB table, 37 MB indexes | swipes_pkey=37 MB
+B PK + skier idx | rep 1 | 100827 rows/s | in 9918 ms | "batchLatencyMs":{"p50":15,"p95":25,"p99":46} | 73 MB table, 63 MB indexes | idx_swipes_skier=25 MB, swipes_pkey=38 MB
+B PK + skier idx | rep 2 | 104297 rows/s | in 9588 ms | "batchLatencyMs":{"p50":15,"p95":23,"p99":36} | 73 MB table, 61 MB indexes | idx_swipes_skier=23 MB, swipes_pkey=37 MB
+C PK + both (current schema) | rep 1 | 76923 rows/s | in 13000 ms | "batchLatencyMs":{"p50":19,"p95":35,"p99":68} | 73 MB table, 101 MB indexes | idx_swipes_event_ts=40 MB, idx_swipes_skier=23 MB, swipes_pkey=38 MB
+C PK + both (current schema) | rep 2 | 83229 rows/s | in 12015 ms | "batchLatencyMs":{"p50":19,"p95":30,"p99":44} | 73 MB table, 101 MB indexes | idx_swipes_event_ts=39 MB, idx_swipes_skier=24 MB, swipes_pkey=38 MB
+D PK + skier + event_ts (no INCLUDE) | rep 1 | 84531 rows/s | in 11830 ms | "batchLatencyMs":{"p50":19,"p95":33,"p99":42} | 71 MB indexes; idx_swipes_event_ts=9768 kB, idx_swipes_skier=24 MB, swipes_pkey=38 MB
+D PK + skier + event_ts (no INCLUDE) | rep 2 | 78765 rows/s | in 12696 ms | "batchLatencyMs":{"p50":21,"p95":35,"p99":53} | 71 MB indexes; idx_swipes_event_ts=9992 kB, idx_swipes_skier=24 MB, swipes_pkey=38 MB
+=== Q4 read cost with each event_ts index variant (seed data: 1M rows over 3 min) ===
+  INCLUDE, after VACUUM  | 10s window | Execution Time: 52.660 ms | Index Only Scan using idx_swipes_event_ts on swipes   | Heap Fetches: 0
+  INCLUDE, after VACUUM  | 60s window | Execution Time: 235.990 ms | Index Only Scan using idx_swipes_event_ts on swipes   | Heap Fetches: 0
+  INCLUDE, no VACUUM yet | 10s window | Execution Time: 59.356 ms | Index Only Scan using idx_swipes_event_ts on swipes   | Heap Fetches: 55556
+  INCLUDE, no VACUUM yet | 60s window | Execution Time: 299.184 ms | Index Only Scan using idx_swipes_event_ts on swipes   | Heap Fetches: 333334
+  plain (event_ts)        | 10s window | Execution Time: 45.066 ms | Index Scan using idx_swipes_event_ts on swipes  
+  plain (event_ts)        | 60s window | Execution Time: 269.796 ms | Index Scan using idx_swipes_event_ts on swipes  
+  no event_ts index       | 10s window | Execution Time: 162.679 ms | Parallel Seq Scan on swipes  
+  no event_ts index       | 60s window | Execution Time: 347.220 ms | Seq Scan on swipes  

@@ -19,9 +19,11 @@ CREATE TABLE IF NOT EXISTS swipes (
 -- Leading skier_id is highly selective (100k skiers); resort_id, day_id follow the GROUP BY.
 CREATE INDEX IF NOT EXISTS idx_swipes_skier ON swipes (skier_id, resort_id, day_id);
 
--- Q4 active skiers in a time window and swipes per second/minute: range scan on time.
--- skier_id is included so COUNT(DISTINCT skier_id) can be answered from the index.
-CREATE INDEX IF NOT EXISTS idx_swipes_event_ts ON swipes (event_ts) INCLUDE (skier_id);
+-- Q4 active skiers in a time window: range scan on time (10 s window: 45 ms vs 163 ms without it).
+-- Plain index, not INCLUDE (skier_id): measured with 1M rows, INCLUDE did not change write speed
+-- but made the index 4x larger (no B-tree deduplication for INCLUDE indexes), and its index-only
+-- scan only helps after VACUUM (60 s window: 236 ms vacuumed, 299 ms not yet vacuumed, 270 ms plain).
+CREATE INDEX IF NOT EXISTS idx_swipes_event_ts ON swipes (event_ts);
 
 -- Per skier, per resort-day totals. Serves Q2 (resort leaderboard), most active skiers,
 -- most active resorts and participation patterns without scanning the raw table.
