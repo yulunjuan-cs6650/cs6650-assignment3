@@ -19,8 +19,15 @@ public class HealthServer {
     server = HttpServer.create(new InetSocketAddress(Config.HEALTH_PORT), 0);
     server.createContext("/health", exchange -> {
       boolean up = connection.isOpen();
-      String body = String.format("{\"status\":\"%s\",\"swipesProcessed\":%d,\"queueDepth\":%d,\"db\":%s}",
-          up ? "UP" : "DOWN", aggregator.getSwipesProcessed(), monitor.getLastDepth(), dbWriter.statsJson());
+      Runtime rt = Runtime.getRuntime();
+      long heapUsedMb = (rt.totalMemory() - rt.freeMemory()) / (1024 * 1024);
+      String body = String.format("{\"status\":\"%s\",\"swipesProcessed\":%d,\"queueDepth\":%d,"
+              + "\"consumerThreads\":%d,\"persistP99LastIntervalMs\":%d,"
+              + "\"jvm\":{\"heapUsedMb\":%d,\"heapTotalMb\":%d,\"heapMaxMb\":%d},\"db\":%s}",
+          up ? "UP" : "DOWN", aggregator.getSwipesProcessed(), monitor.getLastDepth(),
+          monitor.getConsumerThreads(), monitor.getLastIntervalPersistP99(),
+          heapUsedMb, rt.totalMemory() / (1024 * 1024), rt.maxMemory() / (1024 * 1024),
+          dbWriter.statsJson());
       byte[] bytes = body.getBytes(StandardCharsets.UTF_8);
       exchange.getResponseHeaders().set("Content-Type", "application/json");
       exchange.sendResponseHeaders(up ? 200 : 503, bytes.length);

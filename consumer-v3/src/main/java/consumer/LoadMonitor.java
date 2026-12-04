@@ -18,6 +18,8 @@ public class LoadMonitor implements Runnable {
   private long lastProcessed;
   private long lastPersisted;
   private volatile long lastDepth;
+  // Persist-lag p99 of the most recent interval (not cumulative), so drift over a long run shows up
+  private volatile long lastIntervalPersistP99;
 
   public LoadMonitor(Channel monitorChannel, ThreadPoolExecutor workers, Aggregator aggregator,
       DbWriter dbWriter) {
@@ -48,13 +50,14 @@ public class LoadMonitor implements Runnable {
       long count = lagCount.getAndSet(0);
       long lagSum = lagSumMs.getAndSet(0);
       long persisted = dbWriter.getPersisted();
+      lastIntervalPersistP99 = dbWriter.takeIntervalP99();
       System.out.printf("processed=%d rate=%.0f/s avgLag=%dms queueDepth=%d threads=%d duplicates=%d "
               + "persisted=%d writeRate=%.0f/s buffer=%d persistP99=%dms breaker=%s%n",
           processed, (processed - lastProcessed) / (double) Config.MONITOR_INTERVAL_SEC,
           count == 0 ? 0 : lagSum / count, depth, workers.getMaximumPoolSize(),
           aggregator.getDuplicatesSkipped(),
           persisted, (persisted - lastPersisted) / (double) Config.MONITOR_INTERVAL_SEC,
-          dbWriter.getBufferDepth(), dbWriter.takeIntervalP99(), dbWriter.getBreakerState());
+          dbWriter.getBufferDepth(), lastIntervalPersistP99, dbWriter.getBreakerState());
       lastProcessed = processed;
       lastPersisted = persisted;
     } catch (Exception e) {
@@ -80,5 +83,13 @@ public class LoadMonitor implements Runnable {
 
   public long getLastDepth() {
     return lastDepth;
+  }
+
+  public long getLastIntervalPersistP99() {
+    return lastIntervalPersistP99;
+  }
+
+  public int getConsumerThreads() {
+    return workers.getMaximumPoolSize();
   }
 }

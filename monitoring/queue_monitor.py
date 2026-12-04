@@ -10,7 +10,7 @@ import json
 import sys
 import time
 import urllib.request
-from datetime import datetime
+from datetime import datetime, timezone
 
 
 def fetch_queues(host, user, password):
@@ -35,7 +35,7 @@ def main():
         writer.writerow(["time", "queue", "depth", "ready", "unacked",
                          "publishRate", "deliverRate", "ackRate"])
         while True:
-            now = datetime.now().isoformat(timespec="seconds")
+            now = datetime.now(timezone.utc).isoformat(timespec="seconds")  # UTC, same as the other monitors
             total = 0
             try:
                 for q in fetch_queues(host, user, password):
