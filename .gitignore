@@ -1,0 +1,56 @@
+target/
+!.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+### IntelliJ IDEA ###
+.idea/
+.idea/modules.xml
+.idea/jarRepositories.xml
+.idea/compiler.xml
+.idea/libraries/
+*.iws
+*.iml
+*.ipr
+
+### Eclipse ###
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+
+### NetBeans ###
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+build/
+!**/src/main/**/build/
+!**/src/test/**/build/
+
+### VS Code ###
+.vscode/
+
+### Mac OS ###
+.DS_Store
+### Local notes (spec copy + progress) ###
+notes/
+
+### Build byproducts ###
+dependency-reduced-pom.xml
+__pycache__/
+
+### Local only (not part of the submission) ###
+DESIGN_NOTES_zh.md
+MANUAL_STEPS_zh.md
+*Submission*.pdf
+results/*-latency.csv
+
+### A3 local only ###
+*Submission*.pdf
+results/*-latency.csv
+*.env.local
