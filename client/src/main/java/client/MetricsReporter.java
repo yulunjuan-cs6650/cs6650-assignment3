@@ -33,7 +33,7 @@ public class MetricsReporter {
     try {
       long rows = waitForPersistence();
       double drainSec = (System.currentTimeMillis() - lastRequestEndMs) / 1000.0;
-      System.out.printf("Persistence: %,d rows in the database, %,d swipes accepted in this run; "
+      System.out.printf("Persistence: %,d rows in the database, %,d swipes accepted in this run (incl. RTT probes); "
           + "row count stable %.1f s after the last request%n", rows, sentSuccessfully, drainSec);
       if (rows != sentSuccessfully) {
         System.out.println("  (counts differ: the database holds earlier runs unless reset.sql ran first)");

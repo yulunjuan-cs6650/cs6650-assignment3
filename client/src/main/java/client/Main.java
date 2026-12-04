@@ -88,7 +88,7 @@ public class Main {
 
     // Assignment 3: query the persisted data once the consumer has written everything
     new MetricsReporter(ingestClient, baseUrl)
-        .run(metrics.successful.get(), endTime, RESULTS_DIR.resolve(runLabel + "-metrics.json"));
+        .run(metrics.successful.get() + rttAccepted, endTime, RESULTS_DIR.resolve(runLabel + "-metrics.json"));
   }
 
   private static HttpClient newClient() {
@@ -115,13 +115,20 @@ public class Main {
     return senders;
   }
 
+  // These are real swipes: accepted ones are persisted too, so they are counted for the
+  // rows-persisted vs swipes-accepted check after the run
+  private static int rttAccepted;
+
   private static double measureSingleThreadRtt(HttpClient client, String baseUrl, int samples) throws Exception {
     long totalNanos = 0;
     for (int i = 0; i < samples; i++) {
       HttpRequest request = SwipeSender.buildRequest(baseUrl, SwipeGenerator.randomSwipe());
       long start = System.nanoTime();
-      client.send(request, HttpResponse.BodyHandlers.discarding());
+      HttpResponse<Void> res = client.send(request, HttpResponse.BodyHandlers.discarding());
       totalNanos += System.nanoTime() - start;
+      if (res.statusCode() == 201) {
+        rttAccepted++;
+      }
     }
     return totalNanos / (double) samples / 1_000_000.0;
   }
