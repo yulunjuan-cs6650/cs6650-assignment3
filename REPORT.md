@@ -1,8 +1,6 @@
 # CS6650 Assignment 3 — Persistence, Stats, and Analytics
 
-Repository: https://github.com/yulunjuan-cs6650/cs6650-assignment3 — `/database` (schema, setup), `/consumer-v3` (write-behind persistence), `/server-v2` (stats + metrics APIs),
-`/client` (load client + metrics call), `/monitoring` (metrics scripts, dashboard plot), `/load-tests` (test runner, test configurations), `/results` (all results and screenshots),
-`/deployment` (deploy scripts). AI usage reflection: `AI_USAGE.md`.
+**Repository:** https://github.com/yulunjuan-cs6650/cs6650-assignment3 (contents: Part D.1)
 
 **Test environment (AWS us-west-2):** all EC2 instances are t3.small (2 vCPU, 2 GiB): 1 RabbitMQ 3.13 (Docker), 1 ingest server
 (Tomcat 9, server-v2), 1 consumer (consumer-v3), 1 load client in the same VPC. Database: RDS PostgreSQL, db.t3.small
@@ -48,12 +46,16 @@ CREATE MATERIALIZED VIEW swipes_per_second AS
   `resort_id, day_id` follow the stats `GROUP BY`, so one index range returns rows already grouped.
 - **Plain `(event_ts)`, not `INCLUDE (skier_id)`:** measured with 1M rows, the covering index gave the same write speed but was 4×
   larger, and its index-only scan only helps after VACUUM. Under continuous writes it was slower (299 vs 270 ms for a 60 s window).
-- **Only two secondary indexes, because every index costs writes:** measured 118k → 103k → 82k rows/s as each one was added
-  (−13%, −31%). This is acceptable because writes still have more than 10× headroom over ingest, while Q1/Q3 go from a full scan to
+- **Only two secondary indexes, because every index costs writes:** measured in a local test: 118k → 103k → 82k rows/s as each
+  one was added (−13% after the first index, −31% cumulative). This is acceptable because writes still have more than 10× headroom over ingest, while Q1/Q3 go from a full scan to
   about 2 ms.
 - **Materialized views for analytics:** they add no work on the write path, but they are only as fresh as the last refresh.
   `refresh_analytics()` refreshes them and then runs `ANALYZE`. Without fresh statistics, Q2 took 71 ms instead of 0.7 ms. The
   real-time leaderboard still comes from the consumer's in-memory aggregate (Assignment 2).
+- **Prepared statements:** all parameterized queries and the batch insert use JDBC `PreparedStatement` (parameters are bound,
+  never concatenated). pgJDBC switches a statement to a server-side prepared statement after 5 executions on the same connection,
+  so the batch insert and the stats query reuse their parsed plans; the metrics queries run once per call. The only plain
+  `Statement` is the parameterless `SELECT refresh_analytics()`.
 - **Result:** every core query is far below its target on RDS: Q1–Q3 ≈ 2 ms, Q4 127–191 ms (B.2).
 
 ### A.3 Read-your-own-writes decision for `GET /skiers/{skierID}/stats`
@@ -127,14 +129,15 @@ covered all 1M rows), so the metrics API uses a 60-second window ending at the l
 All five: 0 failed requests, 500,100 rows = 500,100 accepted swipes, 0 retries, 0 dead-lettered, breaker never opened, 0 lock waits.
 
 - **Throughput is the same for every configuration** (≈ 4,850–4,970/s): the DB keeps up with ingest in all cases.
-- **Latency is set by the flush interval.** Each of the 4 writers receives only ~1,200 rows/s, so batches are sent when the timer
-  fires, not when they are full: p99 persist lag ≈ flush interval. Batch 5000 never filled (1,211 rows on average).
+- **Latency follows the flush interval.** Each writer receives ~1,200 rows/s: in b1, b3 and b4 a batch fills in about 83% of
+  the flush interval, and in b2 and b5 the timer fires first, so either way a row waits up to about one flush interval
+  (p99 persist lag ≈ flush interval). Batch 5000 never filled (1,211 rows on average).
 - **Queue depth grows with the flush interval** because messages are acked only after commit, so rows waiting for a batch are
   still counted as unacked in RabbitMQ. PREFETCH must stay well above BATCH_SIZE, or batches can never fill.
 - **Larger batches cut DB transactions 6×** (44 → 7 tx/s), but the DB was idle either way.
 - **Chosen: b1 (100 rows / 100 ms)** — same throughput, lowest latency (best stats freshness), negligible DB load.
-  At higher write rates batches fill before the timer, so the size cap starts to matter; b2 (500 / 100 ms) would then be the
-  next step.
+  b1 already fills by size (96 of 100 rows), so at higher write rates it would send more, smaller transactions;
+  b2 (500 / 100 ms) would then be the next step.
 
 ### B.4 Baseline — 500,000 swipes (b1)
 
@@ -150,6 +153,8 @@ All five: 0 failed requests, 500,100 rows = 500,100 accepted swipes, 0 retries, 
 | Queue depth (10 queues) | avg 200, peak 332 — stable, no growth |
 | Consumer | heap ≤ 361 MB of 1,200 MB; Hikari active ≤ 3 of 4, 0 waiting |
 | DB | 44 tx/s, buffer hit ratio 100%, 0 lock waits, 6 connections; 8 MB → 109 MB |
+| Queries/sec (writes) | 44 tx/s; one transaction per batch (4,349 rows/s ÷ 96 rows ≈ 45), so this is the write query rate |
+| Disk I/O | WAL written avg 1.7 MB/s (peak 2.2); 0 disk blocks read/s (buffer hit ratio 100%); DB size 8 → 109 MB |
 | RDS (CloudWatch) | CPU ≤ 13.7% (5-min average); freeable memory 1.11 GB → 949 MB as data entered the cache |
 
 ### B.5 Stress — 1,000,000 swipes, increasing client concurrency (degradation curve)
@@ -177,6 +182,9 @@ RDS CPU stayed at 10–17.5% (1-minute CloudWatch) across all four runs.
   the broker has the message). Little's Law: 64 channels ÷ 5,100/s ≈ 12.5 ms per publish, mostly waiting for the confirm. Beyond
   ~64 concurrent requests, extra requests wait for a channel, so latency grows with concurrency and throughput does not.
   (The RabbitMQ host's own CPU was not monitored; its disk write is part of the confirm time.)
+  This matches Assignment 2, where one server plateaued at 5,262/s (main phase) and adding a second server behind the ALB raised
+  it to 6,284/s (+19%). Beyond that, more servers or client threads stayed at 6,250–6,450/s with the RabbitMQ broker at 95–99%
+  CPU, so beyond one more server the broker would need to scale as well.
 - **Degradation is graceful:** no errors or timeouts, only higher ingest latency.
 - **Conclusion:** the **maximum sustained write throughput measured is ≈ 5,100 rows/s**, limited by ingest, with the DB below 18% CPU.
   Next steps to raise it: a larger channel pool or batched/asynchronous confirms on the server, or a second server behind the ALB
@@ -210,7 +218,7 @@ and the accepted-vs-persisted check are missing for this run; the numbers below 
 |---|---|
 | Throughput drift | none: 4,229–4,306/s in every block; average 4,246/s = 83% of the 5,120/s maximum |
 | Latency drift | none: persist lag p99 104–107 ms in every block (5-s consumer p99: avg 129 ms, spikes ≤ 658 ms aligned with WAL checkpoints) |
-| Memory leak | fixed: consumer heap minimum per 5 min 220 → 243 → 362 → 304 → 377 MB; 304 MB at 5.76M swipes, where the old set alone would have needed ≈ 1 GB. Live data levels off around 300 MB (per-skier totals, ≤ 1M keys, plus the dedup window) |
+| Memory leak | fixed: the lowest sampled heap per 5 minutes grew sub-linearly and stayed bounded (220 → 243 → 362 → 304 → 377 MB while swipes grew from 1.5M to 6.4M): 377 MB at the end versus ≈ 1.1 GB that the old set alone would have needed. Both remaining structures have a fixed upper bound (the dedup window of 500k–1M ids and per-skier totals of at most ≈ 1M keys), so growth flattens once every key has been seen |
 | Connection pool | Hikari active ≤ 4 of 4, **0 waiting**; DB connections constant at 6 |
 | Disk | DB 8 MB → 1,046 MB, linear (≈ 160 bytes per row incl. indexes); RDS free storage 17.85 → 16.24 GB (incl. WAL), plenty left |
 | Queue depth | avg 233, short peak 1,352, no accumulation |
@@ -233,6 +241,10 @@ and the accepted-vs-persisted check are missing for this run; the numbers below 
 absorb the backlog; queues are capped at 100k messages, after which the server returns 503 and the client retries with backoff.
 **Caching:** no separate cache layer — the stats query takes ~2 ms from the index, and the analytics are already pre-computed in
 materialized views.
+**Connection pooling:** both sides use HikariCP. The consumer's pool is fixed at 4 = one connection per writer thread, so a writer
+never waits for a connection (measured 0 waiting in every run, including the 25-minute endurance test); a larger pool was
+unnecessary with the DB below 23% CPU. The server has a separate read-only pool of 10 for `/stats` and `/metrics`, with a 3 s
+connection timeout, so a DB outage returns 503 quickly instead of blocking request threads, and ingest is never affected.
 
 ### B.8 Tradeoffs
 
@@ -266,7 +278,23 @@ materialized views.
 
 ---
 
-## Part D — Configuration
+## Part D — Repository and Configuration
+
+### D.1 Repository updates
+
+| Directory | Added or changed in Assignment 3 |
+|---|---|
+| `/database` | `schema.sql` (table, 2 indexes, 2 materialized views, `refresh_analytics()`), `setup.sh` (create / reset / seed), `queries.sql`, test-data seed |
+| `/consumer-v3` | write-behind persistence: batch writer, retry with backoff, DLQ, circuit breaker, bounded dedup (`RecentIds`), `/health` statistics |
+| `/server-v2` | `GET /skiers/{skierID}/stats` and `GET /metrics` (`SkierStatsDao`, `MetricsDao`, read-only connection pool) |
+| `/client` | `MetricsReporter`: waits until the data is persisted, calls `/metrics`, prints and saves the result |
+| `/monitoring` | DB, queue, consumer and host monitors (`monitor.sh` starts them all), `plot_run.py` dashboard |
+| `/load-tests` | `run-test.sh` test runner, `README.md` with every test configuration, local index-cost test |
+| `/results` | every test's client output, metrics JSON, monitor CSVs, dashboard, summary; RDS screenshots |
+| `/deployment` | install scripts (RabbitMQ, Tomcat), deploy scripts, configuration templates (no secrets) |
+| `AI_USAGE.md` | AI usage reflection (also appended to this PDF) |
+
+### D.2 Configuration
 
 | Component | Setting | Value |
 |---|---|---|
