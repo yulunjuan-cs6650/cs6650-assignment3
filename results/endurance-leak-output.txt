@@ -1,0 +1,3 @@
+Server: http://172.31.44.227:8080/ski-servlet, main phase threads: 48, total swipes: 7400000, run label: endurance
+Single-thread avg RTT: 6.96 ms
+Little's Law prediction: warmup (32 threads) = 4598 req/s, main (48 threads) = 6897 req/s

@@ -1,0 +1,77 @@
+Server: http://172.31.44.227:8080/ski-servlet, main phase threads: 32, total swipes: 1000000, run label: stress-t32
+Single-thread avg RTT: 8.74 ms
+Little's Law prediction: warmup (32 threads) = 3660 req/s, main (32 threads) = 3660 req/s
+
+===== Ingest Path =====
+Successful swipes:   1000000
+Failed swipes:       0
+Retries:             0
+Connection errors:   0
+Warmup:  32 threads, 13551 ms, 2361 swipes/s
+Main:    32 threads, 300206 ms, 3224 swipes/s
+Total wall time: 313757 ms
+Overall throughput: 3187 swipes/s
+HTTP connections: 1 shared HttpClient for ingest (HTTP/1.1 keep-alive pool), 1 separate HttpClient for WebSockets
+
+===== Subscribe Path =====
+Resort  1: 172 updates, connect 36 ms, 0 reconnections
+Resort  2: 179 updates, connect 38 ms, 0 reconnections
+Resort  3: 167 updates, connect 5 ms, 0 reconnections
+Resort  4: 172 updates, connect 4 ms, 0 reconnections
+Resort  5: 162 updates, connect 4 ms, 0 reconnections
+Resort  6: 181 updates, connect 7 ms, 0 reconnections
+Resort  7: 138 updates, connect 5 ms, 0 reconnections
+Resort  8: 169 updates, connect 4 ms, 0 reconnections
+Resort  9: 177 updates, connect 3 ms, 0 reconnections
+Resort 10: 187 updates, connect 4 ms, 0 reconnections
+
+===== Last Leaderboard Received =====
+Resort  1: {"resortID":"1","dayID":"1","serverTimestamp":"2026-12-05T00:00:29.947813189Z","top":[{"rank":1,"skierID":"93703","vertical":2215},{"rank":2,"skierID":"69382","vertical":2043},{"rank":3,"skierID":"4945","vertical":1981},{"rank":4,"skierID":"75262","vertical":1973},{"rank":5,"skierID":"35082","vertical":1936},{"rank":6,"skierID":"32647","vertical":1919},{"rank":7,"skierID":"79376","vertical":1859},{"rank":8,"skierID":"70986","vertical":1841},{"rank":9,"skierID":"43859","vertical":1825},{"rank":10,"skierID":"36208","vertical":1816}]}
+Resort  2: {"resortID":"2","dayID":"1","serverTimestamp":"2026-12-05T00:00:37.007954098Z","top":[{"rank":1,"skierID":"5831","vertical":2110},{"rank":2,"skierID":"92724","vertical":1919},{"rank":3,"skierID":"42765","vertical":1869},{"rank":4,"skierID":"89081","vertical":1833},{"rank":5,"skierID":"8903","vertical":1808},{"rank":6,"skierID":"43779","vertical":1801},{"rank":7,"skierID":"41891","vertical":1798},{"rank":8,"skierID":"8415","vertical":1790},{"rank":9,"skierID":"70255","vertical":1729},{"rank":10,"skierID":"91873","vertical":1678}]}
+Resort  3: {"resortID":"3","dayID":"1","serverTimestamp":"2026-12-05T00:00:38.342664007Z","top":[{"rank":1,"skierID":"28733","vertical":2033},{"rank":2,"skierID":"28095","vertical":1974},{"rank":3,"skierID":"32722","vertical":1972},{"rank":4,"skierID":"57855","vertical":1938},{"rank":5,"skierID":"792","vertical":1773},{"rank":6,"skierID":"16341","vertical":1738},{"rank":7,"skierID":"75916","vertical":1738},{"rank":8,"skierID":"23814","vertical":1726},{"rank":9,"skierID":"63517","vertical":1719},{"rank":10,"skierID":"70617","vertical":1685}]}
+Resort  4: {"resortID":"4","dayID":"1","serverTimestamp":"2026-12-05T00:00:39.722060543Z","top":[{"rank":1,"skierID":"4140","vertical":2086},{"rank":2,"skierID":"78248","vertical":2034},{"rank":3,"skierID":"2080","vertical":1892},{"rank":4,"skierID":"2700","vertical":1806},{"rank":5,"skierID":"37661","vertical":1771},{"rank":6,"skierID":"88602","vertical":1771},{"rank":7,"skierID":"65483","vertical":1766},{"rank":8,"skierID":"7288","vertical":1765},{"rank":9,"skierID":"10947","vertical":1755},{"rank":10,"skierID":"44554","vertical":1702}]}
+Resort  5: {"resortID":"5","dayID":"1","serverTimestamp":"2026-12-05T00:00:33.927704440Z","top":[{"rank":1,"skierID":"48671","vertical":2128},{"rank":2,"skierID":"62804","vertical":2023},{"rank":3,"skierID":"66126","vertical":1920},{"rank":4,"skierID":"3537","vertical":1894},{"rank":5,"skierID":"80131","vertical":1825},{"rank":6,"skierID":"1429","vertical":1808},{"rank":7,"skierID":"32281","vertical":1808},{"rank":8,"skierID":"98354","vertical":1747},{"rank":9,"skierID":"51705","vertical":1730},{"rank":10,"skierID":"76284","vertical":1712}]}
+Resort  6: {"resortID":"6","dayID":"1","serverTimestamp":"2026-12-05T00:00:32.033395215Z","top":[{"rank":1,"skierID":"21990","vertical":1973},{"rank":2,"skierID":"51470","vertical":1973},{"rank":3,"skierID":"88536","vertical":1850},{"rank":4,"skierID":"17565","vertical":1791},{"rank":5,"skierID":"38272","vertical":1790},{"rank":6,"skierID":"38544","vertical":1773},{"rank":7,"skierID":"99727","vertical":1772},{"rank":8,"skierID":"32788","vertical":1762},{"rank":9,"skierID":"76949","vertical":1757},{"rank":10,"skierID":"3425","vertical":1756}]}
+Resort  7: {"resortID":"7","dayID":"1","serverTimestamp":"2026-12-05T00:00:35.004833831Z","top":[{"rank":1,"skierID":"19188","vertical":2163},{"rank":2,"skierID":"40897","vertical":1922},{"rank":3,"skierID":"59112","vertical":1850},{"rank":4,"skierID":"89400","vertical":1738},{"rank":5,"skierID":"73130","vertical":1727},{"rank":6,"skierID":"7730","vertical":1718},{"rank":7,"skierID":"26558","vertical":1704},{"rank":8,"skierID":"77865","vertical":1676},{"rank":9,"skierID":"3973","vertical":1659},{"rank":10,"skierID":"70120","vertical":1650}]}
+Resort  8: {"resortID":"8","dayID":"1","serverTimestamp":"2026-12-05T00:00:37.396580918Z","top":[{"rank":1,"skierID":"69212","vertical":1947},{"rank":2,"skierID":"746","vertical":1884},{"rank":3,"skierID":"30384","vertical":1842},{"rank":4,"skierID":"8483","vertical":1816},{"rank":5,"skierID":"89015","vertical":1798},{"rank":6,"skierID":"54469","vertical":1791},{"rank":7,"skierID":"31610","vertical":1763},{"rank":8,"skierID":"22069","vertical":1737},{"rank":9,"skierID":"13970","vertical":1737},{"rank":10,"skierID":"98997","vertical":1729}]}
+Resort  9: {"resortID":"9","dayID":"1","serverTimestamp":"2026-12-05T00:00:38.630528387Z","top":[{"rank":1,"skierID":"78368","vertical":2121},{"rank":2,"skierID":"79171","vertical":1912},{"rank":3,"skierID":"93515","vertical":1799},{"rank":4,"skierID":"25184","vertical":1782},{"rank":5,"skierID":"87869","vertical":1771},{"rank":6,"skierID":"12416","vertical":1764},{"rank":7,"skierID":"69632","vertical":1738},{"rank":8,"skierID":"15132","vertical":1712},{"rank":9,"skierID":"78136","vertical":1711},{"rank":10,"skierID":"3047","vertical":1703}]}
+Resort 10: {"resortID":"10","dayID":"1","serverTimestamp":"2026-12-05T00:00:35.987866536Z","top":[{"rank":1,"skierID":"99177","vertical":2181},{"rank":2,"skierID":"5693","vertical":1911},{"rank":3,"skierID":"7006","vertical":1903},{"rank":4,"skierID":"49403","vertical":1902},{"rank":5,"skierID":"92586","vertical":1894},{"rank":6,"skierID":"39898","vertical":1892},{"rank":7,"skierID":"8350","vertical":1878},{"rank":8,"skierID":"92930","vertical":1851},{"rank":9,"skierID":"30742","vertical":1842},{"rank":10,"skierID":"87446","vertical":1833}]}
+
+===== Performance Analysis =====
+Ingest latency (n=1000000): mean=10.00, median=9, p95=17, p99=30, min=3, max=277 (ms)
+Throughput per resort:
+  Resort  1: 100380 swipes, 320 swipes/s
+  Resort  2: 99730 swipes, 318 swipes/s
+  Resort  3: 100418 swipes, 320 swipes/s
+  Resort  4: 100156 swipes, 319 swipes/s
+  Resort  5: 99634 swipes, 318 swipes/s
+  Resort  6: 99969 swipes, 319 swipes/s
+  Resort  7: 100001 swipes, 319 swipes/s
+  Resort  8: 99863 swipes, 318 swipes/s
+  Resort  9: 99698 swipes, 318 swipes/s
+  Resort 10: 100151 swipes, 319 swipes/s
+Push latency (n=1704): mean=5.65, median=2, p95=14, p99=87, min=0, max=248 (ms)
+Total leaderboard updates delivered: 1704
+Note: push latency includes clock skew between client and server clocks.
+
+CSV files written to /home/ec2-user/results
+
+===== Metrics API (GET http://172.31.44.227:8080/ski-servlet/metrics) =====
+Persistence: 1,000,100 rows in the database, 1,000,100 swipes accepted in this run (incl. RTT probes); row count stable 15.3 s after the last request
+Call took 5584 ms (server ip-172-31-44-227.us-west-2.compute.internal); refresh_analytics 3603.05 ms
+Dataset: 1,000,100 swipes, first 2026-12-04T23:55:26.161935Z, last 2026-12-05T00:00:40.845134Z
+
+Core query                                    elapsed  target  met  result
+Q1 skier stats (skier 51524)                20.45 ms  200 ms  yes  27 runs, 6467 ft, favorite lift 36, 10 resort-days
+Q2 leaderboard resort 1 day 1 top 100        5.09 ms  100 ms  yes  100 rows, #1 skier 93703 with 2215 ft
+Q3 resorts visited (skier 51524)             4.43 ms   50 ms  yes  10 resorts
+Q4 active skiers, last 60 s                369.17 ms  500 ms  yes  85,422 unique skiers
+
+Analytics
+Swipes per second                            1.64 ms  peak 4011, average 3174.9 over 315 s
+Swipes per minute                            1.69 ms  23:55: 94277, 23:56: 183123, 23:57: 190172, 23:58: 202850, 23:59: 203472, 00:00: 126206
+Most active skiers (vertical)              484.96 ms  51524: 6467, 85034: 6189, 30384: 6157, 30242: 6038, 8415: 6017, ... (10 rows)
+Most active resorts (swipes)               457.47 ms  3: 100425, 1: 100389, 4: 100167, 10: 100155, 7: 100009, ... (10 rows)
+Participation: resorts visited             223.93 ms  1: 87, 2: 616, 3: 2756, 4: 8323, 5: 17196, 6: 24380, 7: 24212, 8: 15589, 9: 5874, 10: 963
+Participation: runs per skier              301.61 ms  1-4 runs: 2945, 5-9 runs: 42726, 10-14 runs: 45885, 15-19 runs: 8087, 20-24 runs: 351, 25-27 runs: 2
+Full metrics JSON written to /home/ec2-user/results/stress-t32-metrics.json

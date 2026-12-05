@@ -1,0 +1,19 @@
+Run 'stress-t64' - monitor samples: queue 500, consumer 50, db 50
+Ingest (RabbitMQ publish) msg/s: avg 4,444.9, peak 5,151.6
+Queue depth (10 queues): avg 199.8, peak 325.0
+Persisted rows/s (DB writes, active samples): avg 4,444.9, peak 5,120.0
+Write-behind buffer depth: avg 1.0, peak 11.0
+Persist lag p99 per 5 s interval (ms): avg 117.3, peak 354.0
+Persist lag cumulative p50/p95/p99 (ms): 49 / 95 / 140
+Batch latency cumulative p50/p95/p99 (ms): 5 / 13 / 67
+Persisted total 1,000,100, batches 10422, retries 0, dead-lettered 0, breaker opened 0x
+Consumer heap used (MB): min 7, max 284, last 231 of max 1200
+Hikari pool (consumer): active max 3, waiting max 0
+DB transactions/s: avg 44.8, peak 53.8
+DB rows inserted/s: avg 6,464.1, peak 105,435.7
+DB buffer-pool hit ratio over the run: 99.98%
+DB disk blocks read/s (8 KB): avg 8.9, peak 437.3
+DB WAL written MB/s: avg 1.9, peak 10.4
+DB connections: total max 6, active max 4
+DB lock waits: sessions waiting max 0, longest wait 0 ms, deadlocks 0
+DB size: 8 MB -> 236 MB

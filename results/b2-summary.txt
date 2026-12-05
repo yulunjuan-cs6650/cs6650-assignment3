@@ -1,0 +1,19 @@
+Run 'b2' - monitor samples: queue 280, consumer 28, db 28
+Ingest (RabbitMQ publish) msg/s: avg 4,546.4, peak 5,361.0
+Queue depth (10 queues): avg 287.6, peak 914.0
+Persisted rows/s (DB writes, active samples): avg 4,312.0, peak 5,354.2
+Write-behind buffer depth: avg 0.4, peak 6.0
+Persist lag p99 per 5 s interval (ms): avg 120.1, peak 385.0
+Persist lag cumulative p50/p95/p99 (ms): 66 / 115 / 199
+Batch latency cumulative p50/p95/p99 (ms): 6 / 15 / 100
+Persisted total 500,100, batches 3816, retries 0, dead-lettered 0, breaker opened 0x
+Consumer heap used (MB): min 7, max 322, last 155 of max 1200
+Hikari pool (consumer): active max 2, waiting max 0
+DB transactions/s: avg 28.8, peak 40.2
+DB rows inserted/s: avg 6,575.5, peak 78,750.6
+DB buffer-pool hit ratio over the run: 99.99%
+DB disk blocks read/s (8 KB): avg 6.6, peak 179.2
+DB WAL written MB/s: avg 1.7, peak 7.7
+DB connections: total max 6, active max 1
+DB lock waits: sessions waiting max 0, longest wait 0 ms, deadlocks 0
+DB size: 8 MB -> 133 MB

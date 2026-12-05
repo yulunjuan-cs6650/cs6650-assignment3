@@ -1,0 +1,3 @@
+PREFETCH=1000 WRITER_THREADS=4 BATCH_SIZE=100 FLUSH_INTERVAL_MS=100 
+consumer restarted, tables emptied, monitors started
+client: 48 threads, 7400000 swipes -> http://172.31.44.227:8080/ski-servlet

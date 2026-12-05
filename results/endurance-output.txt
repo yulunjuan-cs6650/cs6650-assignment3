@@ -1,0 +1,23 @@
+Server: http://172.31.44.227:8080/ski-servlet, main phase threads: 48, total swipes: 7400000, run label: endurance
+Single-thread avg RTT: 6.98 ms
+Little's Law prediction: warmup (32 threads) = 4582 req/s, main (48 threads) = 6873 req/s
+Resort 5 reconnect attempt 1 failed
+Resort 6 reconnect attempt 1 failed
+Resort 1 reconnect attempt 1 failed
+Resort 4 reconnect attempt 1 failed
+Resort 10 reconnect attempt 1 failed
+Resort 3 reconnect attempt 1 failed
+Resort 7 reconnect attempt 1 failed
+Resort 8 reconnect attempt 1 failed
+Resort 9 reconnect attempt 1 failed
+Resort 2 reconnect attempt 1 failed
+Resort 1 reconnect attempt 2 failed
+Resort 6 reconnect attempt 2 failed
+Resort 5 reconnect attempt 2 failed
+Resort 10 reconnect attempt 2 failed
+Resort 3 reconnect attempt 2 failed
+Resort 4 reconnect attempt 2 failed
+Resort 7 reconnect attempt 2 failed
+Resort 9 reconnect attempt 2 failed
+Resort 8 reconnect attempt 2 failed
+Resort 2 reconnect attempt 2 failed

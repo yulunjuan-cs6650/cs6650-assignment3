@@ -1,0 +1,2 @@
+PREFETCH=1000 WRITER_THREADS=4 BATCH_SIZE=500 FLUSH_INTERVAL_MS=500 
+consumer restarted, tables emptied, monitors started

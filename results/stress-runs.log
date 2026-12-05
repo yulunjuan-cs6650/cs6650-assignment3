@@ -1,0 +1,128 @@
+===== stress-t32
+PREFETCH=1000 WRITER_THREADS=4 BATCH_SIZE=100 FLUSH_INTERVAL_MS=100 
+consumer restarted, tables emptied, monitors started
+client: 32 threads, 1000000 swipes -> http://172.31.44.227:8080/ski-servlet
+server host CPU busy: avg 40%, peak 100% (68 samples)
+client host CPU busy: avg 47%, peak 100% (68 samples)
+consumer host CPU busy: avg 20%, peak 100% (69 samples)
+Failed swipes:       0
+Main:    32 threads, 300206 ms, 3224 swipes/s
+Overall throughput: 3187 swipes/s
+Ingest latency (n=1000000): mean=10.00, median=9, p95=17, p99=30, min=3, max=277 (ms)
+Persistence: 1,000,100 rows in the database, 1,000,100 swipes accepted in this run (incl. RTT probes); row count stable 15.3 s after the last request
+Run 'stress-t32' - monitor samples: queue 690, consumer 70, db 69
+Ingest (RabbitMQ publish) msg/s: avg 3,125.3, peak 3,952.2
+Queue depth (10 queues): avg 187.5, peak 791.0
+Persisted rows/s (DB writes, active samples): avg 3,116.3, peak 3,873.6
+Write-behind buffer depth: avg 3.8, peak 156.0
+Persist lag p99 per 5 s interval (ms): avg 138.6, peak 884.0
+Persist lag cumulative p50/p95/p99 (ms): 60 / 108 / 165
+Batch latency cumulative p50/p95/p99 (ms): 5 / 14 / 64
+Persisted total 1,000,100, batches 11706, retries 0, dead-lettered 0, breaker opened 0x
+Consumer heap used (MB): min 8, max 291, last 249 of max 1200
+Hikari pool (consumer): active max 3, waiting max 0
+DB transactions/s: avg 35.9, peak 42.0
+DB rows inserted/s: avg 4,990.1, peak 126,435.6
+DB buffer-pool hit ratio over the run: 99.98%
+DB disk blocks read/s (8 KB): avg 7.7, peak 525.2
+DB WAL written MB/s: avg 1.4, peak 12.4
+DB connections: total max 6, active max 3
+DB lock waits: sessions waiting max 0, longest wait 0 ms, deadlocks 0
+DB size: 8 MB -> 231 MB
+Dashboard: results/stress-t32-dashboard.png
+===== stress-t64
+PREFETCH=1000 WRITER_THREADS=4 BATCH_SIZE=100 FLUSH_INTERVAL_MS=100 
+consumer restarted, tables emptied, monitors started
+client: 64 threads, 1000000 swipes -> http://172.31.44.227:8080/ski-servlet
+server host CPU busy: avg 60%, peak 100% (48 samples)
+client host CPU busy: avg 57%, peak 100% (49 samples)
+consumer host CPU busy: avg 21%, peak 100% (48 samples)
+Failed swipes:       0
+Main:    64 threads, 207191 ms, 4672 swipes/s
+Overall throughput: 4567 swipes/s
+Ingest latency (n=1000000): mean=13.59, median=13, p95=21, p99=40, min=3, max=249 (ms)
+Persistence: 1,000,100 rows in the database, 1,000,100 swipes accepted in this run (incl. RTT probes); row count stable 15.4 s after the last request
+Run 'stress-t64' - monitor samples: queue 500, consumer 50, db 50
+Ingest (RabbitMQ publish) msg/s: avg 4,444.9, peak 5,151.6
+Queue depth (10 queues): avg 199.8, peak 325.0
+Persisted rows/s (DB writes, active samples): avg 4,444.9, peak 5,120.0
+Write-behind buffer depth: avg 1.0, peak 11.0
+Persist lag p99 per 5 s interval (ms): avg 117.3, peak 354.0
+Persist lag cumulative p50/p95/p99 (ms): 49 / 95 / 140
+Batch latency cumulative p50/p95/p99 (ms): 5 / 13 / 67
+Persisted total 1,000,100, batches 10422, retries 0, dead-lettered 0, breaker opened 0x
+Consumer heap used (MB): min 7, max 284, last 231 of max 1200
+Hikari pool (consumer): active max 3, waiting max 0
+DB transactions/s: avg 44.8, peak 53.8
+DB rows inserted/s: avg 6,464.1, peak 105,435.7
+DB buffer-pool hit ratio over the run: 99.98%
+DB disk blocks read/s (8 KB): avg 8.9, peak 437.3
+DB WAL written MB/s: avg 1.9, peak 10.4
+DB connections: total max 6, active max 4
+DB lock waits: sessions waiting max 0, longest wait 0 ms, deadlocks 0
+DB size: 8 MB -> 236 MB
+Dashboard: results/stress-t64-dashboard.png
+===== stress-t128
+PREFETCH=1000 WRITER_THREADS=4 BATCH_SIZE=100 FLUSH_INTERVAL_MS=100 
+consumer restarted, tables emptied, monitors started
+client: 128 threads, 1000000 swipes -> http://172.31.44.227:8080/ski-servlet
+server host CPU busy: avg 62%, peak 100% (44 samples)
+client host CPU busy: avg 65%, peak 100% (45 samples)
+consumer host CPU busy: avg 25%, peak 100% (45 samples)
+Failed swipes:       0
+Main:    128 threads, 189077 ms, 5120 swipes/s
+Overall throughput: 4934 swipes/s
+Ingest latency (n=1000000): mean=24.49, median=22, p95=49, p99=78, min=3, max=332 (ms)
+Persistence: 1,000,100 rows in the database, 1,000,100 swipes accepted in this run (incl. RTT probes); row count stable 15.5 s after the last request
+Run 'stress-t128' - monitor samples: queue 470, consumer 47, db 47
+Ingest (RabbitMQ publish) msg/s: avg 4,762.4, peak 5,710.4
+Queue depth (10 queues): avg 207.7, peak 467.0
+Persisted rows/s (DB writes, active samples): avg 4,762.4, peak 5,677.0
+Write-behind buffer depth: avg 1.4, peak 10.0
+Persist lag p99 per 5 s interval (ms): avg 120.1, peak 292.0
+Persist lag cumulative p50/p95/p99 (ms): 56 / 104 / 143
+Batch latency cumulative p50/p95/p99 (ms): 5 / 13 / 49
+Persisted total 1,000,100, batches 10360, retries 0, dead-lettered 0, breaker opened 0x
+Consumer heap used (MB): min 7, max 453, last 453 of max 1200
+Hikari pool (consumer): active max 2, waiting max 0
+DB transactions/s: avg 46.5, peak 58.8
+DB rows inserted/s: avg 7,215.7, peak 126,322.8
+DB buffer-pool hit ratio over the run: 99.98%
+DB disk blocks read/s (8 KB): avg 11.4, peak 524.8
+DB WAL written MB/s: avg 2.1, peak 12.4
+DB connections: total max 6, active max 2
+DB lock waits: sessions waiting max 0, longest wait 0 ms, deadlocks 0
+DB size: 8 MB -> 235 MB
+Dashboard: results/stress-t128-dashboard.png
+===== stress-t256
+PREFETCH=1000 WRITER_THREADS=4 BATCH_SIZE=100 FLUSH_INTERVAL_MS=100 
+consumer restarted, tables emptied, monitors started
+client: 256 threads, 1000000 swipes -> http://172.31.44.227:8080/ski-servlet
+server host CPU busy: avg 55%, peak 100% (44 samples)
+client host CPU busy: avg 66%, peak 100% (45 samples)
+consumer host CPU busy: avg 23%, peak 100% (44 samples)
+Failed swipes:       0
+Main:    256 threads, 188841 ms, 5126 swipes/s
+Overall throughput: 5009 swipes/s
+Ingest latency (n=1000000): mean=48.21, median=26, p95=140, p99=222, min=2, max=1737 (ms)
+Persistence: 1,000,100 rows in the database, 1,000,100 swipes accepted in this run (incl. RTT probes); row count stable 15.6 s after the last request
+Run 'stress-t256' - monitor samples: queue 460, consumer 47, db 46
+Ingest (RabbitMQ publish) msg/s: avg 4,867.1, peak 5,637.8
+Queue depth (10 queues): avg 192.7, peak 312.0
+Persisted rows/s (DB writes, active samples): avg 4,857.0, peak 5,560.0
+Write-behind buffer depth: avg 5.5, peak 241.0
+Persist lag p99 per 5 s interval (ms): avg 216.9, peak 494.0
+Persist lag cumulative p50/p95/p99 (ms): 63 / 172 / 257
+Batch latency cumulative p50/p95/p99 (ms): 5 / 14 / 45
+Persisted total 1,000,100, batches 10265, retries 0, dead-lettered 0, breaker opened 0x
+Consumer heap used (MB): min 7, max 422, last 373 of max 1200
+Hikari pool (consumer): active max 4, waiting max 0
+DB transactions/s: avg 48.2, peak 58.8
+DB rows inserted/s: avg 4,719.1, peak 5,740.0
+DB buffer-pool hit ratio over the run: 99.99%
+DB disk blocks read/s (8 KB): avg 4.6, peak 209.2
+DB WAL written MB/s: avg 2.0, peak 7.9
+DB connections: total max 6, active max 2
+DB lock waits: sessions waiting max 0, longest wait 0 ms, deadlocks 0
+DB size: 8 MB -> 236 MB
+Dashboard: results/stress-t256-dashboard.png

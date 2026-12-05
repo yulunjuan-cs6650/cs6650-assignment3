@@ -1,0 +1,29 @@
+PREFETCH=1000 WRITER_THREADS=4 BATCH_SIZE=100 FLUSH_INTERVAL_MS=100 
+consumer restarted, tables emptied, monitors started
+client: 48 threads, 7400000 swipes -> http://172.31.44.227:8080/ski-servlet
+server host CPU busy: avg 45%, peak 55% (122 samples)
+client host CPU busy: avg 52%, peak 96% (123 samples)
+consumer host CPU busy: avg 18%, peak 42% (124 samples)
+Server: http://172.31.44.227:8080/ski-servlet, main phase threads: 48, total swipes: 7400000, run label: endurance
+Single-thread avg RTT: 6.96 ms
+Little's Law prediction: warmup (32 threads) = 4598 req/s, main (48 threads) = 6897 req/s
+Run 'endurance' - monitor samples: queue 1410, consumer 142, db 141
+Ingest (RabbitMQ publish) msg/s: avg 4,173.7, peak 4,995.2
+Queue depth (10 queues): avg 185.1, peak 490.0
+Persisted rows/s (DB writes, active samples): avg 4,167.6, peak 5,042.2
+Write-behind buffer depth: avg 9.4, peak 473.0
+Persist lag p99 per 5 s interval (ms): avg 109.2, peak 280.0
+Persist lag cumulative p50/p95/p99 (ms): 52 / 98 / 129
+Batch latency cumulative p50/p95/p99 (ms): 5 / 12 / 48
+Persisted total 2,525,094, batches 26068, retries 0, dead-lettered 0, breaker opened 0x
+Consumer heap used (MB): min 8, max 648, last 578 of max 1200
+Hikari pool (consumer): active max 4, waiting max 0
+DB transactions/s: avg 43.5, peak 51.6
+DB rows inserted/s: avg 4,139.2, peak 5,099.6
+DB buffer-pool hit ratio over the run: 100.00%
+DB disk blocks read/s (8 KB): avg 0.0, peak 0.0
+DB WAL written MB/s: avg 1.6, peak 8.8
+DB connections: total max 6, active max 1
+DB lock waits: sessions waiting max 0, longest wait 0 ms, deadlocks 0
+DB size: 8 MB -> 427 MB
+Dashboard: results/endurance-dashboard.png

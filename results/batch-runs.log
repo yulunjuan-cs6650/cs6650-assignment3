@@ -1,0 +1,112 @@
+PREFETCH=1000 WRITER_THREADS=4 BATCH_SIZE=500 FLUSH_INTERVAL_MS=100 
+consumer restarted, tables emptied, monitors started
+client: 64 threads, 500000 swipes -> http://172.31.44.227:8080/ski-servlet
+Failed swipes:       0
+Main:    64 threads, 95600 ms, 4895 swipes/s
+Overall throughput: 4694 swipes/s
+Ingest latency (n=500000): mean=12.87, median=12, p95=20, p99=38, min=3, max=159 (ms)
+Persistence: 500,100 rows in the database, 500,100 swipes accepted in this run (incl. RTT probes); row count stable 16.1 s after the last request
+Run 'b2' - monitor samples: queue 280, consumer 28, db 28
+Ingest (RabbitMQ publish) msg/s: avg 4,546.4, peak 5,361.0
+Queue depth (10 queues): avg 287.6, peak 914.0
+Persisted rows/s (DB writes, active samples): avg 4,312.0, peak 5,354.2
+Write-behind buffer depth: avg 0.4, peak 6.0
+Persist lag p99 per 5 s interval (ms): avg 120.1, peak 385.0
+Persist lag cumulative p50/p95/p99 (ms): 66 / 115 / 199
+Batch latency cumulative p50/p95/p99 (ms): 6 / 15 / 100
+Persisted total 500,100, batches 3816, retries 0, dead-lettered 0, breaker opened 0x
+Consumer heap used (MB): min 7, max 322, last 155 of max 1200
+Hikari pool (consumer): active max 2, waiting max 0
+DB transactions/s: avg 28.8, peak 40.2
+DB rows inserted/s: avg 6,575.5, peak 78,750.6
+DB buffer-pool hit ratio over the run: 99.99%
+DB disk blocks read/s (8 KB): avg 6.6, peak 179.2
+DB WAL written MB/s: avg 1.7, peak 7.7
+DB connections: total max 6, active max 1
+DB lock waits: sessions waiting max 0, longest wait 0 ms, deadlocks 0
+DB size: 8 MB -> 133 MB
+Dashboard: results/b2-dashboard.png
+PREFETCH=1000 WRITER_THREADS=4 BATCH_SIZE=500 FLUSH_INTERVAL_MS=500 
+consumer restarted, tables emptied, monitors started
+client: 64 threads, 500000 swipes -> http://172.31.44.227:8080/ski-servlet
+Failed swipes:       0
+Main:    64 threads, 95212 ms, 4915 swipes/s
+Overall throughput: 4705 swipes/s
+Ingest latency (n=500000): mean=12.83, median=12, p95=22, p99=37, min=3, max=228 (ms)
+Persistence: 500,100 rows in the database, 500,100 swipes accepted in this run (incl. RTT probes); row count stable 14.9 s after the last request
+Run 'b3' - monitor samples: queue 270, consumer 27, db 27
+Ingest (RabbitMQ publish) msg/s: avg 4,546.4, peak 5,562.4
+Queue depth (10 queues): avg 817.4, peak 1,611.0
+Persisted rows/s (DB writes, active samples): avg 4,546.4, peak 5,400.0
+Write-behind buffer depth: avg 1.2, peak 10.0
+Persist lag p99 per 5 s interval (ms): avg 394.6, peak 593.0
+Persist lag cumulative p50/p95/p99 (ms): 211 / 401 / 499
+Batch latency cumulative p50/p95/p99 (ms): 13 / 48 / 164
+Persisted total 500,100, batches 1049, retries 0, dead-lettered 0, breaker opened 0x
+Consumer heap used (MB): min 7, max 257, last 143 of max 1200
+Hikari pool (consumer): active max 2, waiting max 0
+DB transactions/s: avg 10.8, peak 15.4
+DB rows inserted/s: avg 7,409.9, peak 78,718.2
+DB buffer-pool hit ratio over the run: 99.99%
+DB disk blocks read/s (8 KB): avg 6.9, peak 179.2
+DB WAL written MB/s: avg 2.0, peak 7.8
+DB connections: total max 6, active max 1
+DB lock waits: sessions waiting max 0, longest wait 0 ms, deadlocks 0
+DB size: 8 MB -> 132 MB
+Dashboard: results/b3-dashboard.png
+PREFETCH=2000 WRITER_THREADS=4 BATCH_SIZE=1000 FLUSH_INTERVAL_MS=1000 
+consumer restarted, tables emptied, monitors started
+client: 64 threads, 500000 swipes -> http://172.31.44.227:8080/ski-servlet
+Failed swipes:       0
+Main:    64 threads, 94167 ms, 4970 swipes/s
+Overall throughput: 4680 swipes/s
+Ingest latency (n=500000): mean=12.80, median=11, p95=23, p99=42, min=3, max=371 (ms)
+Persistence: 500,100 rows in the database, 500,100 swipes accepted in this run (incl. RTT probes); row count stable 14.9 s after the last request
+Run 'b4' - monitor samples: queue 270, consumer 27, db 27
+Ingest (RabbitMQ publish) msg/s: avg 4,348.7, peak 5,390.8
+Queue depth (10 queues): avg 1,540.9, peak 3,313.0
+Persisted rows/s (DB writes, active samples): avg 4,348.7, peak 5,400.0
+Write-behind buffer depth: avg 16.6, peak 425.0
+Persist lag p99 per 5 s interval (ms): avg 772.6, peak 1,497.0
+Persist lag cumulative p50/p95/p99 (ms): 418 / 792 / 1037
+Batch latency cumulative p50/p95/p99 (ms): 23 / 116 / 485
+Persisted total 500,100, batches 526, retries 0, dead-lettered 0, breaker opened 0x
+Consumer heap used (MB): min 7, max 334, last 316 of max 1200
+Hikari pool (consumer): active max 4, waiting max 0
+DB transactions/s: avg 9.2, peak 13.0
+DB rows inserted/s: avg 4,316.8, peak 6,148.6
+DB buffer-pool hit ratio over the run: 99.99%
+DB disk blocks read/s (8 KB): avg 2.7, peak 71.4
+DB WAL written MB/s: avg 1.5, peak 2.4
+DB connections: total max 6, active max 4
+DB lock waits: sessions waiting max 0, longest wait 0 ms, deadlocks 0
+DB size: 8 MB -> 131 MB
+Dashboard: results/b4-dashboard.png
+PREFETCH=10000 WRITER_THREADS=4 BATCH_SIZE=5000 FLUSH_INTERVAL_MS=1000 
+consumer restarted, tables emptied, monitors started
+client: 64 threads, 500000 swipes -> http://172.31.44.227:8080/ski-servlet
+Failed swipes:       0
+Main:    64 threads, 96442 ms, 4853 swipes/s
+Overall throughput: 4643 swipes/s
+Ingest latency (n=500000): mean=13.00, median=11, p95=25, p99=50, min=3, max=357 (ms)
+Persistence: 500,100 rows in the database, 500,100 swipes accepted in this run (incl. RTT probes); row count stable 14.9 s after the last request
+Run 'b5' - monitor samples: queue 270, consumer 27, db 27
+Ingest (RabbitMQ publish) msg/s: avg 4,348.7, peak 5,338.6
+Queue depth (10 queues): avg 2,166.9, peak 4,191.0
+Persisted rows/s (DB writes, active samples): avg 4,310.1, peak 5,330.4
+Write-behind buffer depth: avg 2.6, peak 25.0
+Persist lag p99 per 5 s interval (ms): avg 911.2, peak 1,271.0
+Persist lag cumulative p50/p95/p99 (ms): 549 / 987 / 1059
+Batch latency cumulative p50/p95/p99 (ms): 29 / 114 / 228
+Persisted total 500,100, batches 413, retries 0, dead-lettered 0, breaker opened 0x
+Consumer heap used (MB): min 7, max 194, last 138 of max 1200
+Hikari pool (consumer): active max 2, waiting max 0
+DB transactions/s: avg 7.2, peak 9.4
+DB rows inserted/s: avg 3,968.0, peak 5,548.8
+DB buffer-pool hit ratio over the run: 100.00%
+DB disk blocks read/s (8 KB): avg 0.0, peak 0.0
+DB WAL written MB/s: avg 1.5, peak 2.2
+DB connections: total max 6, active max 2
+DB lock waits: sessions waiting max 0, longest wait 0 ms, deadlocks 0
+DB size: 8 MB -> 120 MB
+Dashboard: results/b5-dashboard.png
