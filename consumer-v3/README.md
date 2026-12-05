@@ -35,6 +35,10 @@ RabbitMQ resort.1..10 ──► consumer pool (1 channel per resort, in order)
   limits how many rows can wait for a write and must be well above `BATCH_SIZE`.
 - **Idempotent**: the insert ignores a duplicate `event_id`; duplicates are still written-through
   because the first copy may have been counted in memory but never committed.
+- **Bounded in-memory dedup** (`RecentIds`): the leaderboard dedup remembers only the most recent
+  `DEDUP_WINDOW`..2×`DEDUP_WINDOW` eventIds (default 500k), in two rotating generations. The original unbounded set
+  grew ~180 bytes per swipe and would have exhausted the heap after ~6.5M swipes (found by the endurance test).
+  Redeliveries only concern unacked messages (≤ 10 × `PREFETCH`), and older duplicates are still ignored by the DB.
 - **Connection errors** (database down): the batch is held and retried with exponential backoff
   (100 ms ... 5 s). After `CB_FAILURE_THRESHOLD` consecutive failures the **circuit breaker** opens
   for `CB_OPEN_MS`; then one trial write decides between closed and open again. Meanwhile

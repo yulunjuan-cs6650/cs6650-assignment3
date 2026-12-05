@@ -17,6 +17,8 @@ public final class Config {
   public static final int PREFETCH = Integer.parseInt(get("PREFETCH", "1000"));
 
   public static final int TOP_N = 10;
+  // eventIds remembered for in-memory dedup, per generation (keeps 1x..2x this many, see RecentIds)
+  public static final int DEDUP_WINDOW = Integer.parseInt(get("DEDUP_WINDOW", "500000"));
   public static final int MAX_PROCESS_ATTEMPTS = 3;
   public static final int HEALTH_PORT = Integer.parseInt(get("HEALTH_PORT", "8081"));
   public static final int MONITOR_INTERVAL_SEC = 5;

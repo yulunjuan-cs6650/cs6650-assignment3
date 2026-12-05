@@ -1,7 +1,6 @@
 package consumer;
 
 import java.util.List;
-import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
 
@@ -9,7 +8,8 @@ import java.util.concurrent.atomic.AtomicLong;
 public class Aggregator {
   private final ConcurrentHashMap<String, Long> skierVertical = new ConcurrentHashMap<>();     // resort:day:skier
   private final ConcurrentHashMap<String, TopN> resortLeaderboards = new ConcurrentHashMap<>(); // resort:day
-  private final Set<String> processedEventIds = ConcurrentHashMap.newKeySet();
+  // Bounded: only the most recent eventIds (see RecentIds)
+  private final RecentIds processedEventIds = new RecentIds(Config.DEDUP_WINDOW);
   private final AtomicLong swipesProcessed = new AtomicLong();
   private final AtomicLong duplicatesSkipped = new AtomicLong();
 
